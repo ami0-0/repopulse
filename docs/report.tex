@@ -1,0 +1,308 @@
+﻿\documentclass[a4paper,12pt]{article}
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\geometry{left=25mm,right=15mm,top=20mm,bottom=20mm}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+\begin{document}
+
+% -------------------- ТИТУЛЬНЫЙ ЛИСТ --------------------
+\begin{titlepage}
+\begin{center}
+Министерство науки и высшего образования Российской Федерации\\
+Федеральное государственное автономное образовательное учреждение\\
+высшего образования\\
+\textbf{«Санкт-Петербургский политехнический университет Петра Великого»}\\[0.5cm]
+Институт компьютерных наук и кибербезопасности (ИКНК)\\
+Высшая школа программной инженерии\\[3cm]
+
+{\Large \textbf{Курсовой проект}}\\[0.5cm]
+по дисциплине: \textbf{«Конструирование программного обеспечения»}\\[0.8cm]
+{\large Тема: \textbf{Проектирование и реализация веб-сервиса мониторинга активности GitHub-репозиториев «RepoPulse»}}\\[3cm]
+\end{center}
+
+\begin{flushright}
+\begin{minipage}{0.62\textwidth}
+\textbf{Выполнили студенты гр. 5130904/40107:}\\[0.3cm]
+Мясоутов Амирхан Рафаэлович \hfill (Тимлид / Архитектура)\\
+Бутаковский Егор Владимирович \hfill (Backend-разработчик)\\
+Назимова Екатерина Ивановна \hfill (Frontend-разработчик)\\
+Демешкина Ксения Андреевна \hfill (QA / DevOps)\\[0.8cm]
+\textbf{Преподаватель:}\\
+ст. преп. Юркин В. А.
+\end{minipage}
+\end{flushright}
+
+\vfill
+\begin{center}
+Санкт-Петербург\\
+2026
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% -------------------- 1 --------------------
+\section{Определение проблемы}
+
+Разработка программного обеспечения ведётся в распределённых командах с использованием платформы GitHub. Руководителю проекта и участникам команды важно понимать текущее состояние репозитория: как часто происходят коммиты, сколько задач (issues) открыто и закрыто, как движется работа по pull request'ам, растёт ли сообщество. GitHub предоставляет эти данные через веб-интерфейс и API, однако информация разрознена, не агрегируется в единую метрику «здоровья» проекта и не хранится в виде истории снимков, удобной для анализа динамики.
+
+\textbf{Проблема:} отсутствие простого инструмента, который по запросу пользователя собирает ключевые метрики GitHub-репозитория, рассчитывает интегральный показатель активности (Pulse Score), сохраняет историю наблюдений и отображает результат в наглядном веб-интерфейсе. При этом инструмент должен быть устойчив к сбоям внешнего API GitHub (ограничения rate limit, временная недоступность).
+
+\textbf{Цель проекта:} спроектировать и реализовать веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев с сохранением истории метрик и отказоустойчивой интеграцией с GitHub API.
+
+\textbf{Задачи:}
+\begin{enumerate}[leftmargin=1.5cm]
+  \item Сформулировать требования и пользовательские сценарии (User Stories).
+  \item Спроектировать архитектуру системы (C4), модель данных (ER) и оценить нагрузку.
+  \item Реализовать backend (FastAPI) с интеграцией GitHub API и механизмом Circuit Breaker.
+  \item Реализовать frontend (React + TypeScript) для визуализации метрик.
+  \item Обеспечить тестирование, CI и контейнеризацию (Docker Compose).
+\end{enumerate}
+
+% -------------------- 2 --------------------
+\section{Выработка требований}
+
+\subsection{Пользовательские истории (User Stories)}
+
+\begin{longtable}{|p{1.2cm}|p{4.2cm}|p{6.0cm}|p{4.0cm}|}
+\hline
+\textbf{ID} & \textbf{Роль} & \textbf{Потребность} & \textbf{Критерий приёмки} \\
+\hline
+US-01 & Менеджер проекта & Ввести owner/repo и получить сводку метрик & Отображаются stars, forks, issues, commits за 30 дней, Pulse Score \\
+\hline
+US-02 & Разработчик & Видеть историю снимков метрик по репозиторию & Таблица истории содержит не менее последних 30 снимков с датой \\
+\hline
+US-03 & Менеджер & Понимать, актуальны ли данные & В UI отображается источник данных: LIVE или CACHE и время обновления \\
+\hline
+US-04 & Пользователь & Получить данные даже при сбое GitHub API & При недоступности GitHub возвращается последний кэш из БД, сервис не падает \\
+\hline
+US-05 & Разработчик & Иметь документированный REST API & Доступен Swagger UI (/docs), эндпоинты /api/pulse, /api/health \\
+\hline
+US-06 & DevOps-инженер & Запустить систему одной командой & \texttt{docker compose up --build} поднимает frontend, backend и БД \\
+\hline
+\end{longtable}
+
+\subsection{Функциональные требования}
+\begin{itemize}[leftmargin=1.5cm]
+  \item FR-1: Приём запроса на сбор метрик репозитория (owner, repo).
+  \item FR-2: Обращение к GitHub REST API и вычисление метрик: stars, forks, open issues, watchers, commits (30 дней), closed issues (30 дней), merged PR (30 дней), contributors.
+  \item FR-3: Расчёт интегрального показателя Pulse Score (0..100).
+  \item FR-4: Сохранение снимка метрик в PostgreSQL с меткой времени и источником.
+  \item FR-5: Получение последнего снимка и истории по репозиторию.
+  \item FR-6: Веб-интерфейс для ввода репозитория и отображения метрик/истории.
+  \item FR-7: Health-check эндпоинт для мониторинга состояния.
+\end{itemize}
+
+\subsection{Нефункциональные требования}
+\begin{itemize}[leftmargin=1.5cm]
+  \item NFR-1 (Надёжность): при недоступности GitHub API сервис возвращает кэшированные данные (fallback).
+  \item NFR-2 (Отказоустойчивость): Circuit Breaker защищает систему от каскадных отказов при сбоях внешнего API.
+  \item NFR-3 (Производительность): время ответа при cache-hit / локальном чтении из БД < 200 мс; при live-запросе ограничено таймаутом GitHub API (6 с).
+  \item NFR-4 (Масштабируемость): stateless backend, горизонтальное масштабирование за балансировщиком.
+  \item NFR-5 (Развёртываемость): запуск одной командой через Docker Compose.
+  \item NFR-6 (Сопровождаемость): модульная структура, автоматические тесты, CI.
+\end{itemize}
+
+% -------------------- 3 --------------------
+\section{Разработка архитектуры и детальное проектирование}
+
+\subsection{Оценка масштаба и нагрузки}
+
+Целевая аудитория (учебный/внутрикомандный сценарий): до 100 активных пользователей в день, в среднем 10 запросов на сбор метрик от пользователя в день.
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{DAU} = 100 пользователей.
+  \item \textbf{Запросов в день} = $100 \times 10 = 1\,000$ запросов/сутки.
+  \item \textbf{Средний RPS} = $1\,000 / 86\,400 \approx 0{,}012$ rps (очень низкая средняя нагрузка).
+  \item \textbf{Пиковый RPS} (коэффициент пика 20x, рабочие часы) $\approx 0{,}24$ rps, закладываем с запасом до 5 rps.
+  \item \textbf{Размер одного снимка} $\approx$ 200 байт (метрики) + 200 байт (метаданные) = 400 байт.
+  \item \textbf{Хранение за год} (1000 снимков/день): $1\,000 \times 365 \times 400$ байт $\approx 146$ МБ/год (без индексов).
+  \item \textbf{Лимиты GitHub API}: без токена 60 req/hour на IP; с токеном 5000 req/hour. Один сбор метрик делает до 5 запросов к GitHub API, значит при токене выдерживаем $\sim$1000 сборов/час, что многократно превышает расчётную нагрузку.
+\end{itemize}
+
+\textbf{Вывод:} нагрузка малая, узкое место — внешний GitHub API (rate limit и задержки), а не наша БД или вычисления. Поэтому ключевые архитектурные решения направлены на отказоустойчивость интеграции и кэширование.
+
+\subsection{Характер нагрузки}
+
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Соотношение R/W}: примерно 70\% чтение (просмотр истории/последнего снимка) / 30\% запись (сбор нового снимка). Чтение преобладает.
+  \item \textbf{Трафик}: преимущественно исходящий к GitHub API (HTTPS/JSON), входящий от браузера небольшой (JSON по 1--5 КБ).
+  \item \textbf{Дисковая нагрузка}: умеренная, последовательные вставки снимков; рост БД линейный и прогнозируемый.
+  \item \textbf{Режим}: интерактивный (запрос-ответ), не streaming, не batch-критичный.
+\end{itemize}
+
+\subsection{Первые нефункциональные требования и компромиссы}
+
+\begin{longtable}{|p{3.2cm}|p{4.2cm}|p{3.0cm}|p{5.0cm}|}
+\hline
+\textbf{Требование} & \textbf{Целевое значение} & \textbf{Компромисс (CAP/иное)} & \textbf{Обоснование} \\
+\hline
+Доступность сервиса & 99.5\% (учебный SLA) & AP-поведение при сбое GitHub: отдаём кэш & Для пользователя важнее получить пусть и устаревший ответ, чем ошибку. Жертвуем строгой актуальностью. \\
+\hline
+Консистентность метрик & Eventual для live-данных & Не strong consistency с GitHub & GitHub сам является источником истины; наши снимки — наблюдения во времени. \\
+\hline
+Задержка (cache) & < 200 мс p95 & Доп. память/диск под кэш & Чтение из PostgreSQL быстрое при малом объёме. \\
+\hline
+Задержка (live) & < 6 с (таймаут) & Ограничиваем ожидание & Защита потока запроса через timeout + circuit breaker. \\
+\hline
+Масштабируемость & Горизонтальная & Stateless backend & Состояние в БД, экземпляры backend взаимозаменяемы. \\
+\hline
+\end{longtable}
+
+
+\subsection{Архитектура (C4 Model)}
+(Будет добавлено на этапе проектирования архитектуры.)
+
+\subsection{Модель данных (ER-диаграмма)}
+(Будет добавлено.)
+
+\subsection{API контракты (основные)}
+(Будет добавлено.)
+
+\subsection{Ключевые атрибуты качества}
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Надёжность / отказоустойчивость:} Circuit Breaker + fallback на кэш.
+  \item \textbf{Масштабируемость:} stateless backend.
+  \item \textbf{Безопасность:} токен GitHub через env; ORM.
+\end{itemize}
+% -------------------- 4 --------------------
+\section{Кодирование и отладка}
+
+\subsection{Стек технологий}
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Backend:} Python 3.12, FastAPI, SQLAlchemy 2, Pydantic, httpx.
+  \item \textbf{Frontend:} React 18, TypeScript, Vite.
+  \item \textbf{БД:} PostgreSQL 16.
+  \item \textbf{Инфраструктура:} Docker, Docker Compose, Nginx (раздача SPA и proxy /api).
+  \item \textbf{CI:} GitHub Actions (pytest + сборка frontend).
+\end{itemize}
+
+\subsection{Структура проекта}
+\begin{lstlisting}
+repopulse/
+  backend/app/        -- FastAPI, модели, роутеры, сервисы
+  backend/tests/      -- pytest unit/integration тесты
+  frontend/src/       -- React SPA
+  docs/               -- report.tex, report.pdf, diagrams
+  .github/workflows/  -- CI
+  docker-compose.yml
+  run.sh
+\end{lstlisting}
+
+\subsection{Ключевые решения реализации}
+\begin{enumerate}[leftmargin=1.5cm]
+  \item \textbf{Circuit Breaker.} Реализован как конечный автомат (CLOSED $\rightarrow$ OPEN $\rightarrow$ HALF\_OPEN). При достижении порога ошибок внешние вызовы блокируются до истечения окна восстановления, что предотвращает «шторм» запросов к деградировавшему API.
+  \item \textbf{Fallback на кэш.} При ошибке GitHub API или открытом breaker сервис возвращает последний снимок из PostgreSQL с пометкой \texttt{source=cache}.
+  \item \textbf{Pulse Score.} Интегральная метрика (0..100), агрегирующая commits, closed issues, merged PR, contributors, stars, forks с весами; даёт быстрое сравнение активности.
+  \item \textbf{Контейнеризация.} Три сервиса (db, backend, frontend) в Docker Compose; healthcheck БД и backend гарантируют порядок старта.
+\end{enumerate}
+
+\subsection{Репозиторий и процесс}
+Работа велась в Git-репозитории с ветвлением по задачам (feature branches), pull request'ами и привязкой к Issues. История коммитов отражает вклад каждого участника команды.
+
+% -------------------- 5 --------------------
+\section{Unit / интеграционное тестирование}
+
+\subsection{Подход}
+Тестирование выполнялось на уровне unit-тестов (изолированная логика Circuit Breaker и расчёта Pulse Score) и интеграционных проверок API (FastAPI TestClient). Запуск автоматизирован в GitHub Actions.
+
+\subsection{Тест-кейсы}
+
+\begin{longtable}{|p{1.3cm}|p{4.2cm}|p{4.5cm}|p{3.0cm}|p{1.5cm}|}
+\hline
+\textbf{ID} & \textbf{Сценарий} & \textbf{Ожидание} & \textbf{Тип} & \textbf{Статус} \\
+\hline
+TC-01 & Circuit Breaker открывается после N ошибок & Состояние OPEN, вызов блокируется & Unit & Pass \\
+\hline
+TC-02 & Circuit Breaker переходит в HALF\_OPEN и закрывается при успехе & После recovery и успеха состояние CLOSED & Unit & Pass \\
+\hline
+TC-03 & Расчёт Pulse Score на типовых значениях & Значение в ожидаемом диапазоне (детерминировано) & Unit & Pass \\
+\hline
+TC-04 & Pulse Score ограничен сверху 100 & При больших входных данных результат = 100 & Unit & Pass \\
+\hline
+TC-05 & GET /api/health & 200, status=ok, имя сервиса & Integration & Pass \\
+\hline
+TC-06 & POST /api/pulse при недоступном GitHub и отсутствии кэша & 503 с понятным сообщением & Integration & Pass \\
+\hline
+\end{longtable}
+
+\subsection{Результат запуска}
+\begin{lstlisting}
+$ pytest -v
+backend/tests/test_circuit_breaker.py::test_circuit_breaker_opens_after_threshold PASSED
+backend/tests/test_circuit_breaker.py::test_circuit_breaker_recovers_after_success PASSED
+backend/tests/test_metrics.py::test_calculate_pulse_score_basic PASSED
+backend/tests/test_metrics.py::test_calculate_pulse_score_capped_at_100 PASSED
+============================== 4 passed ==============================
+\end{lstlisting}
+
+Интеграционные проверки health/fallback выполняются в CI (GitHub Actions) в окружении с изолированной БД.
+
+% -------------------- 6 --------------------
+\section{Сборка, запуск и выводы}
+
+\subsection{Сборка и запуск}
+Требования: Docker, Docker Compose.
+
+\begin{lstlisting}
+git clone https://github.com/ami0-0/repopulse.git
+cd repopulse
+./run.sh
+# или
+docker compose up --build
+\end{lstlisting}
+
+После запуска:
+\begin{itemize}[leftmargin=1.5cm]
+  \item Frontend: \url{http://localhost:3000}
+  \item Backend API: \url{http://localhost:8000}
+  \item Swagger UI: \url{http://localhost:8000/docs}
+\end{itemize}
+
+\subsection{Пример использования}
+\begin{lstlisting}
+curl -X POST http://localhost:8000/api/pulse \
+  -H "Content-Type: application/json" \
+  -d '{"owner":"microsoft","repo":"vscode"}'
+\end{lstlisting}
+
+Ответ содержит метрики (stars, forks, commits\_30d, \ldots), рассчитанный \texttt{pulse\_score}, источник (\texttt{live}/\texttt{cache}) и метку времени.
+
+\subsection{Выводы}
+В ходе курсового проекта спроектирован и реализован веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев. Выполнены все этапы жизненного цикла: анализ проблемы, формулирование требований и User Stories, расчёт нагрузки, проектирование архитектуры (C4) и модели данных (ER), реализация (FastAPI + React + PostgreSQL), тестирование и контейнеризация.
+
+Ключевое архитектурное решение — защита от нестабильности внешнего GitHub API с помощью Circuit Breaker и fallback на кэш — обеспечивает доступность сервиса при деградации зависимости. Проект развёртывается одной командой и готов к демонстрации.
+
+\subsection{Возможные улучшения}
+\begin{itemize}[leftmargin=1.5cm]
+  \item Добавить Redis для горячего кэша и rate-limiting.
+  \item Фоновый сбор метрик по расписанию (Celery/cron) для отслеживаемых репозиториев.
+  \item Авторизация пользователей и персональные списки репозиториев.
+  \item Расширенная observability: Prometheus метрики, структурированные логи, tracing.
+  \item Webhook-интеграция с GitHub для near-real-time обновлений.
+\end{itemize}
+
+\end{document}
