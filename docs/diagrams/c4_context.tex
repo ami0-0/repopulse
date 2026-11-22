@@ -1,0 +1,14 @@
+﻿\begin{tikzpicture}[
+  node distance=14mm,
+  box/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=10mm, fill=blue!5},
+  person/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=10mm, fill=green!8},
+  ext/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=10mm, fill=gray!10}
+]
+\node[person] (user) {User / Manager};
+\node[box, right=28mm of user] (sys) {RepoPulse};
+\node[ext, right=28mm of sys] (gh) {GitHub API};
+\node[ext, below=14mm of sys] (db) {PostgreSQL};
+\draw[-{Latex}] (user) -- node[above]{HTTPS} (sys);
+\draw[-{Latex}] (sys) -- node[above]{REST} (gh);
+\draw[-{Latex}] (sys) -- node[right]{SQL} (db);
+\end{tikzpicture}
