@@ -172,22 +172,131 @@ US-06 & DevOps-инженер & Запустить систему одной к�
 \hline
 \end{longtable}
 
-
 \subsection{Архитектура (C4 Model)}
-(Будет добавлено на этапе проектирования архитектуры.)
+
+\subsubsection{C1 --- Context}
+Пользователь взаимодействует с RepoPulse через браузер. RepoPulse обращается к GitHub REST API за метриками и хранит данные в PostgreSQL.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=18mm,
+  box/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=blue!5},
+  person/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=green!8},
+  ext/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=gray!10}
+]
+\node[person] (user) {Пользователь\\(менеджер/разработчик)};
+\node[box, right=35mm of user] (sys) {\textbf{RepoPulse}\\Веб-сервис мониторинга};
+\node[ext, right=35mm of sys] (gh) {GitHub REST API\\(внешняя система)};
+\node[ext, below=18mm of sys] (db) {PostgreSQL\\(хранилище снимков)};
+
+\draw[-{Latex}] (user) -- node[above]{HTTPS} (sys);
+\draw[-{Latex}] (sys) -- node[above]{REST/JSON} (gh);
+\draw[-{Latex}] (sys) -- node[right]{SQL} (db);
+\end{tikzpicture}
+\caption{C4 Level 1 — System Context}
+\end{figure}
+
+\subsubsection{C2 --- Containers}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=12mm,
+  box/.style={draw, rounded corners, align=center, minimum width=38mm, minimum height=12mm, fill=blue!5},
+  ext/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=gray!10},
+  person/.style={draw, rounded corners, align=center, minimum width=30mm, minimum height=10mm, fill=green!8}
+]
+\node[person] (user) {Браузер\\пользователя};
+\node[box, right=20mm of user] (fe) {Frontend\\React + TypeScript\\(Nginx)};
+\node[box, right=20mm of fe] (be) {Backend API\\FastAPI (Python)};
+\node[ext, right=20mm of be] (gh) {GitHub\\REST API};
+\node[box, below=15mm of be] (db) {PostgreSQL\\snapshots/repos};
+
+\draw[-{Latex}] (user) -- node[above]{HTTP} (fe);
+\draw[-{Latex}] (fe) -- node[above]{/api/*} (be);
+\draw[-{Latex}] (be) -- node[above]{HTTPS} (gh);
+\draw[-{Latex}] (be) -- node[right]{SQLAlchemy} (db);
+\end{tikzpicture}
+\caption{C4 Level 2 — Containers}
+\end{figure}
+
+\subsubsection{C3 --- Backend Components}
+\begin{itemize}[leftmargin=1.5cm]
+  \item \textbf{Pulse Router} — HTTP-эндпоинты \texttt{/api/pulse}, \texttt{/api/health}, валидация входа.
+  \item \textbf{GitHub Client} — запросы к GitHub API, агрегация метрик, расчёт Pulse Score.
+  \item \textbf{Circuit Breaker} — отслеживание ошибок, состояния CLOSED/OPEN/HALF\_OPEN, защита от каскадных сбоев.
+  \item \textbf{Repository/Snapshot Service (ORM)} — доступ к PostgreSQL через SQLAlchemy.
+  \item \textbf{Config} — параметры окружения (URL БД, токен GitHub, таймауты, пороги).
+\end{itemize}
 
 \subsection{Модель данных (ER-диаграмма)}
-(Будет добавлено.)
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw, rectangle, rounded corners, align=left, minimum width=55mm, fill=blue!4, inner sep=6pt},
+  rel/.style={-{Latex}}
+]
+\node[entity] (repo) {\textbf{repositories}\\
+\underline{id} PK\\
+owner VARCHAR(100)\\
+name VARCHAR(100)\\
+full\_name VARCHAR(201) UNIQUE\\
+html\_url VARCHAR(500)\\
+description TEXT\\
+created\_at TIMESTAMP};
+
+\node[entity, right=35mm of repo] (snap) {\textbf{metric\_snapshots}\\
+\underline{id} PK\\
+repository\_id FK\\
+stars INT\\
+forks INT\\
+open\_issues INT\\
+watchers INT\\
+commits\_30d INT\\
+closed\_issues\_30d INT\\
+merged\_prs\_30d INT\\
+contributors INT\\
+pulse\_score FLOAT\\
+source VARCHAR(20)\\
+fetched\_at TIMESTAMP};
+
+\draw[rel] (repo) -- node[above]{1 : N} (snap);
+\end{tikzpicture}
+\caption{ER-диаграмма (логическая модель)}
+\end{figure}
+
+\textbf{Пояснение:} одна запись \texttt{repositories} соответствует одному отслеживаемому GitHub-репозиторию. Таблица \texttt{metric\_snapshots} хранит неизменяемые во времени снимки метрик (append-only), что упрощает аудит и построение истории.
 
 \subsection{API контракты (основные)}
-(Будет добавлено.)
+
+\begin{lstlisting}
+GET  /api/health
+ -> 200 {"status":"ok","service":"RepoPulse","time":"..."}
+
+POST /api/pulse
+ body: {"owner":"microsoft","repo":"vscode"}
+ -> 200 SnapshotOut (метрики + source + fetched_at)
+ -> 503 если GitHub недоступен и кэша нет
+
+GET /api/pulse/{owner}/{repo}
+ -> 200 {repository, latest, history[]}
+ -> 404 если репозиторий ещё не собирался
+
+GET /api/snapshots?limit=20
+ -> 200 [SnapshotOut, ...]
+\end{lstlisting}
 
 \subsection{Ключевые атрибуты качества}
+
 \begin{itemize}[leftmargin=1.5cm]
-  \item \textbf{Надёжность / отказоустойчивость:} Circuit Breaker + fallback на кэш.
-  \item \textbf{Масштабируемость:} stateless backend.
-  \item \textbf{Безопасность:} токен GitHub через env; ORM.
+  \item \textbf{Надёжность / отказоустойчивость:} Circuit Breaker (порог 3 ошибки, recovery 30 с) + fallback на последний снимок из БД; таймауты на вызовы GitHub (6 с).
+  \item \textbf{Observability (базовая):} health-check, логирование ошибок, источник данных (live/cache) в ответе.
+  \item \textbf{Безопасность:} токен GitHub передаётся через переменную окружения, не хранится в коде; CORS ограничивается на уровне конфигурации; SQLAlchemy ORM исключает SQL-инъекции.
+  \item \textbf{Масштабируемость:} backend stateless; БД — единая точка состояния; при росте можно добавить read-replicas и кэш Redis.
+  \item \textbf{Сопровождаемость:} слоистая структура (routers / services / models), тесты, CI.
 \end{itemize}
+
 % -------------------- 4 --------------------
 \section{Кодирование и отладка}
 
