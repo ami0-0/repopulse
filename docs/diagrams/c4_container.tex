@@ -1,0 +1,15 @@
+﻿\begin{tikzpicture}[
+  node distance=10mm,
+  box/.style={draw, rounded corners, align=center, minimum width=36mm, minimum height=10mm, fill=blue!5},
+  ext/.style={draw, rounded corners, align=center, minimum width=30mm, minimum height=10mm, fill=gray!10}
+]
+\node[ext] (user) {Browser};
+\node[box, right=16mm of user] (fe) {Frontend\\React+Nginx};
+\node[box, right=16mm of fe] (be) {Backend\\FastAPI};
+\node[ext, right=16mm of be] (gh) {GitHub API};
+\node[box, below=12mm of be] (db) {PostgreSQL};
+\draw[-{Latex}] (user) -- (fe);
+\draw[-{Latex}] (fe) -- node[above]{/api} (be);
+\draw[-{Latex}] (be) -- (gh);
+\draw[-{Latex}] (be) -- (db);
+\end{tikzpicture}
