@@ -29,6 +29,7 @@ Thumbs.db
 *.aux
 *.out
 *.toc
+*.synctex.gz
 
 # Misc
 *.log
