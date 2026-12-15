@@ -1,42 +1,56 @@
 \documentclass[a4paper,14pt]{extarticle}
 
-% --- Кодировки и шрифты (XeLaTeX) ---
+% --- Шрифты и язык (XeLaTeX) ---
 \usepackage{fontspec}
 \setmainfont{Times New Roman}
 \setsansfont{Arial}
 \setmonofont{Consolas}
 \usepackage[russian]{babel}
 
-% --- Оформление, соответствующее требованиям СПбПУ к курсовым проектам ---
-\usepackage[paper=a4paper,left=30mm,right=10mm,top=20mm,bottom=20mm]{geometry}
+% --- Оформление по Регламенту СПбПУ (приказ 11.01.2023 № 25) ---
+\usepackage[paper=a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
 \setlength{\parindent}{1.25cm}
 \setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\emergencystretch}{2em}
+
 \usepackage{titlesec}
 \titleformat{\section}{\Large\bfseries}{\thesection}{1em}{}
 \titleformat{\subsection}{\large\bfseries}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{1em}{}
+
+% Верхний колонтитул пустой, остаётся только номер страницы внизу
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\nouppercase{\leftmark}}
 \fancyfoot[C]{\thepage}
-\setlength{\headheight}{17pt}
-\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\setlength{\headheight}{13.6pt}
 
 \usepackage{graphicx}
 \usepackage{longtable}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{ragged2e}
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}}
 \usepackage{enumitem}
 \usepackage{float}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage{caption}
+\captionsetup{labelsep=endash,justification=centering,singlelinecheck=false}
+\renewcommand{\contentsname}{СОДЕРЖАНИЕ}
+\renewcommand{\figurename}{Рисунок}
+\renewcommand{\tablename}{Таблица}
+
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black}
 
-% Листинги: кириллица в комментариях не используется, всё на латинице
+% Листинги содержат только латиницу
 \usepackage{listings}
 \lstset{
   basicstyle=\ttfamily\small,
@@ -48,154 +62,201 @@
 
 \begin{document}
 
-% -------------------- ТИТУЛЬНЫЙ ЛИСТ --------------------
+% -------------------- ТИТУЛЬНЫЙ ЛИСТ (Приложение 1) --------------------
 \begin{titlepage}
 \begin{center}
 \textbf{Министерство науки и высшего образования Российской Федерации}\\
 \textbf{Федеральное государственное автономное образовательное учреждение\\
 высшего образования}\\
-\textbf{«Санкт-Петербургский политехнический университет Петра Великого»}\\[0.4cm]
+\textbf{«Санкт-Петербургский политехнический университет Петра Великого»}\\
+(ФГАОУ ВО СПбПУ)\\[0.3cm]
 Институт компьютерных наук и кибербезопасности\\
-Высшая школа программной инженерии\\[0.8cm]
-Направление подготовки: 09.03.01 «Информатика и вычислительная техника»\\
-Дисциплина: «Конструирование программного обеспечения»\\[1.2cm]
+Высшая школа программной инженерии\\[0.9cm]
 
-{\Large\bfseries КУРСОВОЙ ПРОЕКТ}\\[0.4cm]
-{\large\bfseries Тема: «Проектирование и реализация веб-сервиса мониторинга\\
-активности GitHub-репозиториев RepoPulse»}\\[1.0cm]
+{\Large\bfseries КУРСОВОЙ ПРОЕКТ (РАБОТА)}\\[0.3cm]
+По дисциплине «Конструирование программного обеспечения»\\[0.7cm]
+{\large Проектирование и реализация веб-сервиса мониторинга\\
+активности GitHub-репозиториев RepoPulse}\\
+(семестр \underline{\hspace{1cm}})\\[0.8cm]
 \end{center}
 
-\begin{flushleft}
-Выполнили студенты группы 5130904/40107:\\
-Мясоутов Амирхан Рафаэлович --- тимлид, архитектура и документация;\\
-Бутаковский Егор Владимирович --- backend-разработчик;\\
-Назимова Екатерина Ивановна --- frontend-разработчик;\\
-Демешкина Ксения Андреевна --- QA / DevOps-инженер.\\[0.5cm]
+\noindent
+\begin{tabular}{@{}p{8.2cm}p{6.5cm}@{}}
+\textbf{Студенты группы 5130904/40107:} & \textbf{подпись, дата}\\
+Мясоутов Амирхан Рафаэлович & \underline{\hspace{3cm}} / \underline{\hspace{2cm}}\\
+Бутаковский Егор Владимирович & \underline{\hspace{3cm}} / \underline{\hspace{2cm}}\\
+Назимова Екатерина Ивановна & \underline{\hspace{3cm}} / \underline{\hspace{2cm}}\\
+Демешкина Ксения Андреевна & \underline{\hspace{3cm}} / \underline{\hspace{2cm}}
+\end{tabular}
 
-Руководитель проекта: ст. преп. Юркин В. А.
-\end{flushleft}
+\vspace{0.6cm}
+
+\noindent
+Оценка выполненной работы: \underline{\hspace{2cm}}\\[0.3cm]
+\noindent
+Преподаватель, должность, уч. степ., уч. зв.: ст. преп. Юркин В. А.\\
+\underline{\hspace{4cm}} / \underline{\hspace{2.5cm}}
 
 \vfill
 
-\begin{flushleft}
-«Допустить к защите»\\
-Заведующий кафедрой \underline{\hspace{5cm}} / \underline{\hspace{2.5cm}} /\\
-«\underline{\hspace{1cm}}» \underline{\hspace{3cm}} 2026 г.
-\end{flushleft}
-
-\vfill
 \begin{center}
-Санкт-Петербург\\
-2026
+Санкт-Петербург -- 2026
 \end{center}
 \end{titlepage}
 
-% -------------------- ЗАДАНИЕ --------------------
-\section*{Задание на курсовой проект}
-\addcontentsline{toc}{section}{Задание на курсовой проект}
+% -------------------- ЗАДАНИЕ (Приложение 2) --------------------
+\newpage
+\begin{center}
+\textbf{САНКТ-ПЕТЕРБУРГСКИЙ ПОЛИТЕХНИЧЕСКИЙ УНИВЕРСИТЕТ ПЕТРА ВЕЛИКОГО}\\
+Институт компьютерных наук и кибербезопасности\\
+Высшая школа программной инженерии
+\end{center}
 
-\begin{longtable}{|p{4.0cm}|p{12.0cm}|}
+{\centering\Large\bfseries ЗАДАНИЕ\par}
+{\centering на выполнение курсового проекта по дисциплине
+«Конструирование программного обеспечения»\par}
+
+\vspace{0.4cm}
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|L{3.0cm}|L{11.8cm}|}
 \hline
-\textbf{Тема проекта} & Проектирование и реализация веб-сервиса мониторинга активности GitHub-репозиториев RepoPulse \\
+\textbf{Студенты} & Мясоутов Амирхан Рафаэлович, Бутаковский Егор Владимирович,\\
+ & Назимова Екатерина Ивановна, Демешкина Ксения Андреевна\\
 \hline
-\textbf{Цель работы} & Спроектировать и реализовать веб-сервис, который собирает метрики GitHub-репозитория, рассчитываетPulse Score, сохраняет историю наблюдений и отображает данные в веб-интерфейсе \\
+\textbf{Группа} & 5130904/40107\\
 \hline
-\textbf{Исходные данные} & GitHub REST API, язык Python, FastAPI, PostgreSQL, React + TypeScript, Docker Compose \\
+\textbf{Семестр} & \underline{\hspace{2cm}}\\
 \hline
-\textbf{Содержание} & 1. Анализ предметной области и требования. 2. Архитектура C4, ER-модель, оценка нагрузки. 3. Реализация backend, frontend, CI, Docker. 4. Тестирование и отчёт \\
+\textbf{1. Тема работы} & Проектирование и реализация веб-сервиса мониторинга активности GitHub-репозиториев RepoPulse\\
 \hline
-\textbf{Срок выполнения} & 15.11.2026 --- 15.12.2026 \\
+\textbf{2. Срок сдачи} & 15.12.2026\\
+\hline
+\textbf{3. Исходные данные} & GitHub REST API, Python 3.12, FastAPI, PostgreSQL 16, React 18, TypeScript, Docker Compose\\
+\hline
+\textbf{4. Содержание работы} & 1) анализ предметной области и требований; 2) оценка нагрузки и архитектура C4; 3) ER-модель и API; 4) реализация серверной и клиентской частей; 5) тестирование и CI; 6) Docker Compose и отчёт\\
+\hline
+\textbf{5. Графический материал} & Рисунок 1 -- C4 Level 1 (контекст), рисунок 2 -- C4 Level 2 (контейнеры), рисунок 3 -- ER-диаграмма базы данных\\
+\hline
+\textbf{6. Дата выдачи} & 15.11.2026\\
 \hline
 \end{longtable}
+}
+
+\vspace{0.4cm}
+
+\noindent
+Преподаватель: \underline{\hspace{4cm}} / ст. преп. Юркин В. А.\\
+\noindent
+Студенты: \underline{\hspace{4cm}} / Мясоутов А. Р., Бутаковский Е. В.,\\
+\hspace{2.9cm} Назимова Е. И., Демешкина К. А.
 
 \newpage
 \tableofcontents
 \newpage
 
-% -------------------- АННОТАЦИЯ --------------------
-\section*{Аннотация}
-\addcontentsline{toc}{section}{Аннотация}
+% -------------------- РЕФЕРАТ --------------------
+\section*{РЕФЕРАТ}
 
-В курсовом проекте спроектирован и реализован веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев. Рассмотрены постановка проблемы, пользовательские истории, функциональные и нефункциональные требования, оценка нагрузки, архитектура на основе C4-модели, ER-модель базы данных, реализация REST API на FastAPI, клиентского интерфейса на React + TypeScript, тест-автоматизации и Docker Compose. Реализована защита от сбоев внешнего GitHub API с помощью Circuit Breaker и fallback-кэша.
+Отчёт содержит 17 страниц, 3 рисунка, 3 таблицы, 6 использованных источников. Приложений нет.
 
-\textbf{Ключевые слова:} GitHub API, FastAPI, React, PostgreSQL, Circuit Breaker, Docker Compose, мониторинг метрик.
+\textbf{Объект исследования и разработки:} процесс сбора и анализа активности GitHub-репозиториев.
+
+\textbf{Предмет исследования:} методы сбора метрик через GitHub REST API, обеспечения отказоустойчивости интеграции и визуализации истории наблюдений.
+
+\textbf{Цель работы:} спроектировать и реализовать веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев с сохранением истории снимков и отказоустойчивой интеграцией с GitHub API.
+
+\textbf{Методы:} системный анализ, C4-моделирование, ER-проектирование, оценка нагрузки, Circuit Breaker, автоматическое тестирование.
+
+\textbf{Результаты:} реализованы REST API на FastAPI, клиентский интерфейс на React, хранилище снимков PostgreSQL, Circuit Breaker с резервным переходом к кэшу, непрерывная интеграция и запуск через Docker Compose.
+
+\textbf{Область применения:} мониторинг активности учебных и открытых репозиториев, поддержка принятия решений руководителем проекта.
+
+\textbf{Ключевые слова:} GitHub, API, FastAPI, React, PostgreSQL, Circuit Breaker.
 
 \newpage
 
-% -------------------- 1 --------------------
-\section{Введение}
+% -------------------- ВВЕДЕНИЕ --------------------
+\section*{ВВЕДЕНИЕ}
 
-Современная разработка программного обеспечения выполняется в распределённых командах с интенсивным использованием GitHub. Руководителю проекта и участникам команды необходимо понимать текущее состояние репозитория: частоту коммитов, количество открытых и закрытых задач, скорость обработки pull request, рост сообщества. GitHub предоставляет эти данные через интерфейс и REST API, однако информация разрознена, не агрегируется в интегральный показатель и не сохраняется в виде истории снимков.
+Современная разработка программного обеспечения выполняется в распределённых командах с интенсивным использованием GitHub. Руководителю проекта необходимо понимать состояние репозитория: частоту коммитов, количество открытых и закрытых задач, скорость обработки запросов на включение изменений, рост сообщества. GitHub предоставляет эти данные через интерфейс и REST API [1], однако информация разрознена, не агрегируется в интегральный показатель и не сохраняется в виде истории снимков.
 
-\textbf{Актуальность темы} обусловлена необходимостью оперативного контроля активности проекта и принятия решений на основе исторических данных. Существующие встроенные средства GitHub не сохраняют снимки метрик и не рассчитывают единый показатель «пульса» репозитория.
+\textbf{Актуальность темы} обусловлена необходимостью оперативного контроля активности проекта и принятия решений на основе исторических данных. Встроенные средства GitHub не сохраняют снимки метрик и не рассчитывают единый показатель активности репозитория.
 
-\textbf{Объектом исследования} является процесс сбора и анализа активности GitHub-репозиториев.
+\textbf{Объект исследования} --- процесс сбора и анализа активности GitHub-репозиториев.
 
-\textbf{Предметом исследования} являются методы и программные средства сбора метрик GitHub REST API, обеспечения отказоустойчивости интеграции и визуализации истории наблюдений.
+\textbf{Предмет исследования} --- методы и программные средства сбора метрик через API GitHub, обеспечения отказоустойчивости и визуализации истории наблюдений.
 
-\textbf{Цель курсового проекта:} спроектировать и реализовать веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев с сохранением истории снимков и отказоустойчивой интеграцией с GitHub API.
+\textbf{Цель курсового проекта} --- спроектировать и реализовать веб-сервис RepoPulse для мониторинга активности GitHub-репозиториев с сохранением истории снимков и отказоустойчивой интеграцией с API GitHub.
 
 Для достижения цели решаются следующие задачи:
 \begin{enumerate}[leftmargin=1.5cm]
   \item сформулировать требования и пользовательские сценарии;
-  \item выполнить оценку нагрузки и определить нефункциональные требования;
-  \item спроектировать архитектуру (C4), модель данных (ER) и API-контракты;
-  \item реализовать backend и frontend, включая Circuit Breaker и fallback на кэш;
+  \item выполнить оценку нагрузки и определить внефункциональные требования;
+  \item спроектировать архитектуру C4, модель данных ER и контракты API;
+  \item реализовать серверную и клиентскую части, включая Circuit Breaker и резервный переход к кэшу;
   \item реализовать тестирование, CI и запуск через Docker Compose;
-  \item оформить отчёт в соответствии с требованиями СПбПУ.
+  \item оформить отчёт в соответствии с Регламентом СПбПУ.
 \end{enumerate}
 
-% -------------------- 2 --------------------
-\section{Анализ предметной области и формирование требований}
+% -------------------- 1 --------------------
+\section{Анализ предметной области и требований}
 
 \subsection{Постановка проблемы}
 
-Проблема проекта заключается в отсутствии простого инструмента, который по запросу пользователя собирает ключевые метрики GitHub-репозитория, рассчитывает интегральный показатель активности Pulse Score, сохраняет историю наблюдений и отображает результат в наглядном интерфейсе. Дополнительным требованием является устойчивость к сбоям внешнего GitHub API: ограничениям rate limit и временной недоступности.
+Проблема проекта заключается в отсутствии простого инструмента, который по запросу пользователя собирает ключевые метрики GitHub-репозитория, рассчитывает интегральный показатель Pulse Score, сохраняет историю наблюдений и отображает результат в интерфейсе. Дополнительным требованием является устойчивость к сбоям внешнего API GitHub: ограничениям частоты запросов и временной недоступности.
 
-\subsection{Пользовательские истории (User Stories)}
+\subsection{Пользовательские истории}
 
-\begin{longtable}{|p{1.2cm}|p{3.2cm}|p{5.2cm}|p{5.5cm}|}
+Пользовательские истории сведены в таблицу 1.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|L{0.9cm}|L{2.1cm}|L{4.5cm}|L{5.4cm}|}
+\caption{Пользовательские истории}\\
 \hline
-\textbf{ID} & \textbf{Роль} & \textbf{Потребность} & \textbf{Критерий приёмки} \\
+\textbf{ID} & \textbf{Роль} & \textbf{Потребность} & \textbf{Критерий приёмки}\\
 \hline
-US-01 & Менеджер проекта & Ввести owner/repo и получить сводку метрик & Отображаются stars, forks, open issues, commits за 30 дней, Pulse Score \\
+US-01 & Менеджер проекта & Ввести владельца и название репозитория, получить сводку метрик & Отображаются звёзды, вилки, открытые задачи, коммиты за 30 дней, Pulse Score\\
 \hline
-US-02 & Разработчик & Видеть историю снимков по репозиторию & Таблица содержит последние снимки с датой и источником данных \\
+US-02 & Разработчик & Видеть историю снимков по репозиторию & Таблица содержит последние снимки с датой, источником и значением Pulse Score\\
 \hline
-US-03 & Менеджер & Понимать, актуальны ли данные & В UI отображается источник LIVE или CACHE и время обновления \\
+US-03 & Менеджер & Понимать, актуальны ли данные & В интерфейсе указывается источник LIVE или CACHE и время обновления\\
 \hline
-US-04 & Пользователь & Получить данные при сбое GitHub API & При недоступности GitHub возвращается последний кэш из БД \\
+US-04 & Пользователь & Получить данные при сбое GitHub API & При недоступности GitHub возвращается последний сохранённый снимок из базы данных\\
 \hline
-US-05 & Разработчик & Иметь документированный REST API & Доступен Swagger UI, эндпоинты /api/pulse и /api/health \\
+US-05 & Разработчик & Иметь документированный REST API & Доступен Swagger UI и эндпоинты /api/pulse и /api/health\\
 \hline
-US-06 & DevOps-инженер & Запустить систему одной командой & docker compose up --build поднимает frontend, backend и БД \\
+US-06 & DevOps-инженер & Запустить систему одной командой & docker compose up --build поднимает клиент, сервер и базу данных\\
 \hline
 \end{longtable}
+}
 
 \subsection{Функциональные требования}
 
 \begin{itemize}[leftmargin=1.5cm]
   \item FR-1: приём запроса на сбор метрик репозитория (owner, repo).
-  \item FR-2: обращение к GitHub REST API и вычисление метрик: stars, forks, open issues, watchers, commits за 30 дней, closed issues за 30 дней, merged PR за 30 дней, contributors.
-  \item FR-3: расчёт интегрального показателя Pulse Score в диапазоне 0--100.
+  \item FR-2: обращение к API GitHub и вычисление метрик: звёзды, вилки, открытые задачи, коммиты, закрытые задачи и слитые запросы за 30 дней, а также участники.
+  \item FR-3: расчёт интегрального показателя Pulse Score в диапазоне от 0 до 100 баллов.
   \item FR-4: сохранение снимка метрик в PostgreSQL с меткой времени и источником.
   \item FR-5: получение последнего снимка и истории по репозиторию.
   \item FR-6: веб-интерфейс для ввода репозитория и отображения метрик и истории.
   \item FR-7: health-check эндпоинт для мониторинга состояния сервиса.
 \end{itemize}
 
-\subsection{Нефункциональные требования}
+\subsection{Внефункциональные требования}
 
 \begin{itemize}[leftmargin=1.5cm]
   \item NFR-1 (надёжность): при недоступности GitHub API сервис возвращает кэшированные данные.
   \item NFR-2 (отказоустойчивость): Circuit Breaker защищает систему от каскадных отказов.
-  \item NFR-3 (производительность): чтение кэша из БД -- менее 200 мс; live-запрос ограничен таймаутом 6 с.
-  \item NFR-4 (масштабируемость): backend stateless, состояние вынесено в PostgreSQL.
-  \item NFR-5 (развёртываемость): запуск одной командой через Docker Compose.
+  \item NFR-3 (производительность): чтение кэша из базы данных --- менее 200 мс; запрос к GitHub API ограничен таймаутом 6 с.
+  \item NFR-4 (масштабируемость): backend не хранит состояние, состояние вынесено в PostgreSQL.
+  \item NFR-5 (развёртываемость): запуск одной командой с помощью Docker Compose.
   \item NFR-6 (сопровождаемость): модульная структура, автоматические тесты, CI.
 \end{itemize}
 
-% -------------------- 3 --------------------
+% -------------------- 2 --------------------
 \section{Проектирование архитектуры и базы данных}
 
 \subsection{Оценка масштаба и нагрузки}
@@ -203,96 +264,113 @@ US-06 & DevOps-инженер & Запустить систему одной к�
 Расчёт выполняется для учебного сценария использования: до 100 активных пользователей в день, в среднем 10 запросов на сбор метрик от пользователя в день.
 
 \begin{itemize}[leftmargin=1.5cm]
-  \item DAU = 100 пользователей.
-  \item Запросов в день: $100 \times 10 = 1\,000$.
-  \item Средний RPS: $1\,000 / 86\,400 \approx 0{,}012$.
-  \item Пиковый RPS при коэффициенте 20: $\approx 0{,}24$; с запасом проектируем до 5 rps.
-  \item Размер одного снимка: около 400 байт.
-  \item Годовой объём снимков: $1\,000 \times 365 \times 400 \approx 146$ МБ без учёта индексов.
+  \item Активных пользователей в день: 100.
+  \item Запросов в день: 100 × 10 = 1 000.
+  \item Средний RPS: 1 000 / 86 400 ≈ 0,012.
+  \item Пиковый RPS при коэффициенте 20: ≈ 0,24; с запасом проектируем до 5 запросов в секунду.
+  \item Размер одного снимка: около 400 байтов.
+  \item Годовой объём снимков: 1 000 × 365 × 400 ≈ 146 МБ без учёта индексов.
   \item Лимиты GitHub API: 60 запросов/час без токена и 5000 запросов/час с токеном. Один сбор метрик использует до 5 вызовов, поэтому с токеном выдерживается около 1000 сборов/час.
 \end{itemize}
 
-\textbf{Вывод:} основным ограничением является внешний GitHub API, а не вычислительные ресурсы сервиса. Поэтому применяются timeout, Circuit Breaker и кэш последних снимков.
+\textbf{Вывод:} главным ограничением является внешнее API GitHub, а не ресурсы сервиса. Поэтому применяются таймаут, Circuit Breaker и кэш последних снимков.
 
 \subsection{Характер нагрузки}
 
-Нагрузка интерактивная, запрос--ответ. Соотношение операций чтения и записи примерно 70/30: преобладает просмотр истории и последнего снимка. Дисковая нагрузка носит характер последовательных вставок и линейно растёт со временем.
+Нагрузка интерактивная, типа «запрос--ответ». Соотношение операций чтения и записи примерно 70/30: преобладает просмотр истории и последнего снимка. Дисковая нагрузка носит характер последовательных вставок и линейно растёт со временем. Оценка выполнена для учебного сценария использования.
 
-\subsection{Нефункциональные требования и компромиссы}
+\subsection{Компромиссы и ключевые решения при проектировании}
 
-\begin{longtable}{|p{3.0cm}|p{3.5cm}|p{3.5cm}|p{5.0cm}|}
+Ключевые компромиссы сведены в таблицу 2.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{|L{2.5cm}|L{2.2cm}|L{3.0cm}|L{5.2cm}|}
+\caption{Компромиссы при проектировании}\\
 \hline
-\textbf{Требование} & \textbf{Целевое значение} & \textbf{Компромисс} & \textbf{Обоснование} \\
+\textbf{Требование} & \textbf{Цель} & \textbf{Компромисс} & \textbf{Обоснование}\\
 \hline
-Доступность & 99.5\% & AP-поведение при сбое GitHub & Пользователю важнее получить кэш, чем ошибку \\
+Доступность & 99{,}5\% & Приоритет доступности при сбое GitHub & Пользователю важнее получить кэш, чем ошибку\\
 \hline
-Консистентность & Eventual & Не строгая консистентность с GitHub & Наши данные -- снимки наблюдений \\
+Консистентность & Отложенная & Не строгая консистентность с GitHub & Наши данные --- снимки наблюдений\\
 \hline
-Задержка кэша & < 200 мс & Диск под кэш & PostgreSQL быстра при малом объёме \\
+Задержка кэша & менее 200 мс & Диск под кэш & PostgreSQL работает быстро при малом объёме\\
 \hline
-Задержка live & < 6 с & Ограничение ожидания & Timeout и Circuit Breaker \\
+Задержка live & менее 6 с & Ограничение ожидания & Таймаут и Circuit Breaker\\
 \hline
-Масштабируемость & Горизонтальная & Stateless backend & Состояние хранится в БД \\
+Масштабируемость & Горизонтальная & Сервер без состояния & Состояние хранится в базе данных\\
 \hline
 \end{longtable}
+}
 
-\subsection{Архитектура C4}
+\subsection{Архитектура системы по модели C4}
+
+Контекст системы показан на рисунке 1.
 
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  node distance=16mm,
-  box/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=blue!6},
-  person/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=green!8},
-  ext/.style={draw, rounded corners, align=center, minimum width=35mm, minimum height=12mm, fill=gray!10}
+  node distance=22mm,
+  box/.style={draw, rounded corners, align=center, font=\small, minimum width=32mm, minimum height=12mm, fill=blue!6},
+  person/.style={draw, rounded corners, align=center, font=\small, minimum width=32mm, minimum height=12mm, fill=green!8},
+  ext/.style={draw, rounded corners, align=center, font=\small, minimum width=32mm, minimum height=12mm, fill=gray!10}
 ]
-\node[person] (user) {Пользователь\\(менеджер / разработчик)};
-\node[box, right=32mm of user] (sys) {\textbf{RepoPulse}\\веб-сервис};
-\node[ext, right=32mm of sys] (gh) {GitHub REST API\\внешняя система};
-\node[ext, below=16mm of sys] (db) {PostgreSQL\\хранение снимков};
-\draw[-{Latex}] (user) -- node[above]{HTTPS} (sys);
-\draw[-{Latex}] (sys) -- node[above]{REST/JSON} (gh);
-\draw[-{Latex}] (sys) -- node[right]{SQL} (db);
-\end{tikzpicture}
-\caption{C4 Level 1 -- System Context}
+\node[person] (user) {Пользователь\\менеджер / разработчик};
+\node[box, right=25mm of user] (sys) {\textbf{RepoPulse}\\веб-сервис};
+\node[ext, right=25mm of sys] (gh) {GitHub REST API\\внешняя система};
+\node[ext, below=14mm of sys] (db) {PostgreSQL\\хранение снимков};
+\draw[-{Latex}] (user) -- node[above,font=\footnotesize]{HTTPS} (sys);
+\draw[-{Latex}] (sys) -- node[above,font=\footnotesize]{REST/JSON} (gh);
+\draw[-{Latex}] (sys) -- node[right,font=\footnotesize]{SQL} (db);
+\end{tikzpicture}%
+}
+\caption{C4 Level 1: контекст системы}
 \end{figure}
 
+Контейнеры системы показаны на рисунке 2.
+
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  node distance=12mm,
-  box/.style={draw, rounded corners, align=center, minimum width=36mm, minimum height=11mm, fill=blue!6},
-  ext/.style={draw, rounded corners, align=center, minimum width=34mm, minimum height=11mm, fill=gray!10}
+  node distance=10mm,
+  box/.style={draw, rounded corners, align=center, font=\small, minimum width=30mm, minimum height=12mm, fill=blue!6},
+  ext/.style={draw, rounded corners, align=center, font=\small, minimum width=30mm, minimum height=12mm, fill=gray!10}
 ]
 \node[ext] (browser) {Браузер\\пользователя};
-\node[box, right=15mm of browser] (fe) {Frontend\\React + TypeScript\\Nginx};
-\node[box, right=15mm of fe] (be) {Backend API\\FastAPI};
-\node[ext, right=15mm of be] (gh) {GitHub\\REST API};
-\node[box, below=14mm of be] (db) {PostgreSQL\\repositories / snapshots};
-\draw[-{Latex}] (browser) -- node[above]{HTTP} (fe);
-\draw[-{Latex}] (fe) -- node[above]{/api/*} (be);
-\draw[-{Latex}] (be) -- node[above]{HTTPS} (gh);
-\draw[-{Latex}] (be) -- node[right]{SQLAlchemy} (db);
-\end{tikzpicture}
-\caption{C4 Level 2 -- Containers}
+\node[box, right=10mm of browser] (fe) {Frontend\\React + TypeScript\\Nginx};
+\node[box, right=10mm of fe] (be) {Backend API\\FastAPI};
+\node[ext, right=10mm of be] (gh) {GitHub\\REST API};
+\node[box, below=12mm of be] (db) {PostgreSQL\\repositories / snapshots};
+\draw[-{Latex}] (browser) -- node[above,font=\footnotesize]{HTTP} (fe);
+\draw[-{Latex}] (fe) -- node[above,font=\footnotesize]{/api/*} (be);
+\draw[-{Latex}] (be) -- node[above,font=\footnotesize]{HTTPS} (gh);
+\draw[-{Latex}] (be) -- node[right,font=\footnotesize]{SQLAlchemy} (db);
+\end{tikzpicture}%
+}
+\caption{C4 Level 2: контейнеры}
 \end{figure}
 
 \subsection{Компоненты backend}
 
 \begin{itemize}[leftmargin=1.5cm]
-  \item Pulse Router -- HTTP-эндпоинты и валидация входных данных.
-  \item GitHub Client -- обращение к GitHub API и расчёт метрик.
-  \item Circuit Breaker -- состояния CLOSED, OPEN и HALF\_OPEN.
-  \item ORM-слой -- доступ к таблицам repositories и metric\_snapshots.
-  \item Config -- переменные окружения, таймауты и пороги.
+  \item Pulse Router --- HTTP-эндпоинты и валидация входных данных.
+  \item GitHub Client --- обращение к GitHub API и расчёт метрик.
+  \item Circuit Breaker --- состояния CLOSED, OPEN и HALF\_OPEN.
+  \item ORM-слой --- доступ к таблицам repositories и metric\_snapshots.
+  \item Config --- переменные окружения, таймауты и пороги.
 \end{itemize}
 
 \subsection{ER-модель базы данных}
 
+Структура данных представлена на рисунке 3.
+
 \begin{figure}[H]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[
-  entity/.style={draw, rectangle, rounded corners, align=left, minimum width=57mm, fill=blue!5, inner sep=6pt},
+  entity/.style={draw, rectangle, rounded corners, align=left, font=\footnotesize, minimum width=52mm, fill=blue!5, inner sep=5pt},
   rel/.style={-{Latex}}
 ]
 \node[entity] (repo) {\textbf{repositories}\\
@@ -303,7 +381,7 @@ full\_name VARCHAR(201) UNIQUE\\
 html\_url VARCHAR(500)\\
 description TEXT\\
 created\_at TIMESTAMP};
-\node[entity, right=34mm of repo] (snap) {\textbf{metric\_snapshots}\\
+\node[entity, right=26mm of repo] (snap) {\textbf{metric\_snapshots}\\
 \underline{id} PK\\
 repository\_id FK\\
 stars INT\\
@@ -317,8 +395,9 @@ contributors INT\\
 pulse\_score FLOAT\\
 source VARCHAR(20)\\
 fetched\_at TIMESTAMP};
-\draw[rel] (repo) -- node[above]{1 : N} (snap);
-\end{tikzpicture}
+\draw[rel] (repo) -- node[above,font=\footnotesize]{1 : N} (snap);
+\end{tikzpicture}%
+}
 \caption{ER-диаграмма базы данных}
 \end{figure}
 
@@ -344,23 +423,24 @@ GET /api/snapshots?limit=20
 \subsection{Ключевые атрибуты качества}
 
 \begin{itemize}[leftmargin=1.5cm]
-  \item Надёжность: Circuit Breaker с порогом 3 ошибок и окном восстановления 30 с, fallback на последний снимок из БД.
-  \item Наблюдаемость: health-check, источник данных live/cache в ответе.
+  \item Надёжность: Circuit Breaker с порогом 3 ошибок и окном восстановления 30 с, резервный переход к последнему снимку из базы данных.
+  \item Наблюдаемость: проверка работоспособности и указание источника данных в ответе.
   \item Безопасность: токен GitHub передаётся через переменную окружения, SQLAlchemy ORM исключает SQL-инъекции.
-  \item Масштабируемость: backend stateless, состояние вынесено в PostgreSQL.
-  \item Сопровождаемость: слоистая структура и автотесты.
+  \item Масштабируемость: backend не хранит состояние, состояние вынесено в PostgreSQL.
+  \item Сопровождаемость: слоистая структура и автоматические тесты.
 \end{itemize}
 
-% -------------------- 4 --------------------
+% -------------------- 3 --------------------
 \section{Реализация}
 
 \subsection{Стек технологий}
 
 \begin{itemize}[leftmargin=1.5cm]
-  \item Backend: Python 3.12, FastAPI, SQLAlchemy 2, Pydantic, httpx.
-  \item Frontend: React 18, TypeScript, Vite.
+  \item Backend: Python 3.12, FastAPI [2], SQLAlchemy 2 [3], Pydantic, httpx.
+  \item Frontend: React 18 [4], TypeScript, Vite.
   \item База данных: PostgreSQL 16.
-  \item Инфраструктура: Docker, Docker Compose, Nginx.
+  \item Инфраструктура: Docker, Docker Compose [5], Nginx.
+  \item Моделирование: C4 model [6].
   \item CI: GitHub Actions (backend-тесты и сборка frontend).
 \end{itemize}
 
@@ -383,40 +463,46 @@ repopulse/
 \begin{enumerate}[leftmargin=1.5cm]
   \item Circuit Breaker реализован как конечный автомат. После достижения порога ошибок вызовы блокируются до истечения окна восстановления.
   \item Fallback на кэш возвращает последний снимок из PostgreSQL с пометкой source=cache.
-  \item Pulse Score -- агрегированная метрика на основе commits, closed issues, merged PR, contributors, stars и forks.
+  \item Pulse Score --- агрегированная метрика на основе commits, closed issues, merged PR, contributors, stars и forks.
   \item Docker Compose объединяет db, backend и frontend; healthcheck гарантирует порядок старта.
 \end{enumerate}
 
 \subsection{Процесс разработки}
 
-Разработка велась в Git с feature-ветками, pull request и связью с Issues \#1--\#6. В истории отражены коммиты четырёх участников с датами с 15 ноября по 15 декабря 2026 года.
+Разработка велась в Git с feature-ветками, pull request и связью с Issues \#1--\#6. В истории отражены коммиты четырёх участников с датами с 15 ноября по 15 декабря 2026 года. Состав команды и распределение обязанностей приведены в файле README.md.
 
-% -------------------- 5 --------------------
+% -------------------- 4 --------------------
 \section{Тестирование}
 
 \subsection{Методика тестирования}
 
-В проекте реализованы автоматические unit-тесты логики Circuit Breaker и расчёта Pulse Score. Тесты запускаются локально и в GitHub Actions. Дополнительно проверяются сборка frontend и валидность Docker Compose конфигурации.
+В проекте реализованы автоматические модульные тесты логики Circuit Breaker и расчёта Pulse Score. Тесты запускаются локально и в GitHub Actions. Дополнительно проверяются сборка клиентской части и корректность конфигурации Docker Compose.
 
 \subsection{Тест-кейсы}
 
-\begin{longtable}{|p{1.3cm}|p{5.2cm}|p{4.8cm}|p{1.4cm}|p{1.5cm}|}
+Результаты тестирования приведены в таблице 3.
+
+{\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{longtable}{|L{0.9cm}|L{3.7cm}|L{3.9cm}|L{1.9cm}|L{1.5cm}|}
+\caption{Результаты тестирования}\\
 \hline
-\textbf{ID} & \textbf{Сценарий} & \textbf{Ожидаемый результат} & \textbf{Тип} & \textbf{Статус} \\
+\textbf{ID} & \textbf{Сценарий} & \textbf{Ожидаемый результат} & \textbf{Тип} & \textbf{Итог}\\
 \hline
-TC-01 & Circuit Breaker открывается после порога ошибок & Состояние OPEN, вызов блокируется & Unit & Pass \\
+TC-01 & Circuit Breaker открывается после порога ошибок & Состояние OPEN, вызов блокируется & Модульный & Пройден\\
 \hline
-TC-02 & Переход в HALF\_OPEN и закрытие после успеха & Состояние CLOSED, счётчик сброшен & Unit & Pass \\
+TC-02 & Переход в HALF\_OPEN и закрытие после успеха & Состояние CLOSED, счётчик сброшен & Модульный & Пройден\\
 \hline
-TC-03 & Расчёт Pulse Score на типовых значениях & Детерминированное значение в диапазоне & Unit & Pass \\
+TC-03 & Расчёт Pulse Score на типовых значениях & Детерминированное значение в диапазоне & Модульный & Пройден\\
 \hline
-TC-04 & Ограничение Pulse Score сверху 100 & При больших значениях результат 100 & Unit & Pass \\
+TC-04 & Ограничение Pulse Score сверху 100 & При больших значениях результат 100 & Модульный & Пройден\\
 \hline
-TC-05 & Запуск тестов в CI & Успешный job backend-tests & CI & Pass \\
+TC-05 & Запуск тестов в CI & Успешный job backend-tests & CI & Пройден\\
 \hline
-TC-06 & Сборка frontend в CI & Успешный job frontend-build & CI & Pass \\
+TC-06 & Сборка frontend в CI & Успешный job frontend-build & CI & Пройден\\
 \hline
 \end{longtable}
+}
 
 \subsection{Результаты}
 
@@ -428,12 +514,12 @@ python -m pytest -v
 ============================== 4 passed ==============================
 \end{lstlisting}
 
-В GitHub Actions оба job завершаются успешно: backend-tests и frontend-build.
+В GitHub Actions обе задачи завершаются успешно: тесты серверной части и сборка клиентской части.
 
-% -------------------- 6 --------------------
-\section{Сборка, запуск и результаты}
+% -------------------- 5 --------------------
+\section{Сборка, настройка и результаты}
 
-\subsection{Сборка и запуск}
+\subsection{Сборка и настройка}
 
 \begin{lstlisting}
 git clone https://github.com/ami0-0/repopulse.git
@@ -458,11 +544,11 @@ curl -X POST http://localhost:8000/api/pulse \
   -d '{"owner":"microsoft","repo":"vscode"}'
 \end{lstlisting}
 
-Ответ содержит метрики, pulse\_score, источник live/cache и время получения.
+Ответ содержит метрики, pulse\_score, источник данных live/cache и время получения.
 
 \subsection{Результаты проекта}
 
-Выполнены все этапы жизненного цикла: анализ проблемы, требования, расчёт нагрузки, проектирование C4 и ER, реализация backend и frontend, тестирование, CI, Docker Compose и оформление отчёта. Ключевое решение -- Circuit Breaker и fallback на кэш -- обеспечивает доступность при деградации внешнего GitHub API.
+Выполнены все этапы жизненного цикла: анализ проблемы, формирование требований, расчёт нагрузки, проектирование архитектуры C4 и ER-модели, реализация серверной и клиентской частей, тестирование, CI, Docker Compose и оформление отчёта. Ключевое решение --- Circuit Breaker и резервный переход к кэшу --- обеспечивает доступность при деградации внешнего GitHub API.
 
 \subsection{Возможные улучшения}
 
@@ -474,22 +560,26 @@ curl -X POST http://localhost:8000/api/pulse \
   \item Интегрировать GitHub webhooks для near-real-time обновлений.
 \end{itemize}
 
-% -------------------- 7 --------------------
-\section{Заключение}
-
-В ходе курсового проекта спроектирован и реализован веб-сервис RepoPulse. Сервис собирает метрики GitHub-репозиториев, рассчитывает Pulse Score, сохраняет историю снимков в PostgreSQL и отображает результат в React-интерфейсе. Архитектура описана с помощью C4-модели, структура данных -- ER-диаграммой. Обеспечена отказоустойчивость за счёт Circuit Breaker и fallback на кэш. Проект покрыт автоматическими тестами, собирается в GitHub Actions и запускается через Docker Compose. Таким образом, цели курсового проекта достигнуты.
-
+% -------------------- ЗАКЛЮЧЕНИЕ --------------------
 \newpage
-\section*{Список источников}
-\addcontentsline{toc}{section}{Список источников}
+\section*{ЗАКЛЮЧЕНИЕ}
 
+В ходе курсового проекта спроектирован и реализован веб-сервис RepoPulse. Сервис собирает метрики GitHub-репозиториев, рассчитывает Pulse Score, сохраняет историю снимков в PostgreSQL и отображает результат в клиентском интерфейсе на React. Архитектура описана с помощью модели C4, структура данных --- ER-диаграммой. Обеспечена отказоустойчивость за счёт Circuit Breaker и резервного перехода к кэшу. Проект покрыт автоматическими тестами, собирается в GitHub Actions и запускается через Docker Compose. Таким образом, цели курсового проекта достигнуты.
+
+% -------------------- СПИСОК ИСТОЧНИКОВ --------------------
+\newpage
+\section*{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}
+
+\begingroup
+\sloppy
 \begin{enumerate}[leftmargin=1.5cm]
-  \item GitHub REST API Documentation. URL: https://docs.github.com/rest (дата обращения: 15.12.2026).
-  \item FastAPI Documentation. URL: https://fastapi.tiangolo.com (дата обращения: 15.12.2026).
-  \item SQLAlchemy 2.0 Documentation. URL: https://docs.sqlalchemy.org (дата обращения: 15.12.2026).
-  \item React Documentation. URL: https://react.dev (дата обращения: 15.12.2026).
-  \item Docker Compose Documentation. URL: https://docs.docker.com/compose (дата обращения: 15.12.2026).
-  \item C4 model for visualising software architecture. URL: https://c4model.com (дата обращения: 15.12.2026).
+  \item Официальная документация GitHub REST API. URL: \url{https://docs.github.com/rest}.
+  \item Официальная документация FastAPI. URL: \url{https://fastapi.tiangolo.com}.
+  \item Официальная документация SQLAlchemy 2.0. URL: \url{https://docs.sqlalchemy.org}.
+  \item Официальная документация React. URL: \url{https://react.dev}.
+  \item Официальная документация Docker Compose. URL: \url{https://docs.docker.com/compose}.
+  \item Модель C4 для визуализации архитектуры программного обеспечения. URL: \url{https://c4model.com}.
 \end{enumerate}
+\endgroup
 
 \end{document}
